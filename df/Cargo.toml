@@ -1,0 +1,19 @@
+[package]
+name = "df"
+version = "0.1.0"
+description = "Display used and free disk space across platforms"
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap = { workspace = true, features = ["derive"] }
+colored.workspace = true
+sysinfo = { workspace = true, features = ["disk", "multithread"] }
+tabela.workspace = true
+
+[lints]
+workspace = true
