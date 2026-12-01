@@ -28,3 +28,6 @@ resolver = "Cargo"
 
 [monorepo.packages.which]
 path = "which"
+
+[monorepo.packages.df]
+path = "df"
