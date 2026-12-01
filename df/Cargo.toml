@@ -15,6 +15,10 @@ colored.workspace = true
 sysinfo = { workspace = true, features = ["disk", "multithread"] }
 tabela.workspace = true
 
+[dev-dependencies]
+assert_cmd.workspace = true
+predicates.workspace = true
+
 [[bin]]
 name = "df"
 path = "src/main.rs"

@@ -203,8 +203,10 @@ name = "df"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "assert_cmd",
  "clap",
  "colored",
+ "predicates",
  "sysinfo",
  "tabela",
 ]
