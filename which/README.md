@@ -4,6 +4,10 @@ A Rust implementation of `which` built for Windows first but cross-platform in t
 
 ![usage](./assets/usage.png)
 
+## AI Disclosure
+
+This project is not vibecoded. I have been coding for more than 10 years, 2 of them in Rust. AI is only used for debugging assistance and naming.
+
 ## Installation
 
 ### CLI

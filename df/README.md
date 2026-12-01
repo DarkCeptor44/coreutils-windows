@@ -4,6 +4,10 @@ A Rust implementation of `df`, built for Windows first but cross-platform in the
 
 ![usage](./assets/usage.png)
 
+## AI Disclosure
+
+This project is not vibecoded. I have been coding for more than 10 years, 2 of them in Rust. AI is only used for debugging assistance and naming.
+
 ## Installation
 
 You can grab a prebuilt binary from [releases](https://github.com/DarkCeptor44/coreutils-windows/releases) or build it yourself:
