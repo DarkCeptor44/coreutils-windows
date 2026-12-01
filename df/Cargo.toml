@@ -15,5 +15,10 @@ colored.workspace = true
 sysinfo = { workspace = true, features = ["disk", "multithread"] }
 tabela.workspace = true
 
+[[bin]]
+name = "df"
+path = "src/main.rs"
+doc = false
+
 [lints]
 workspace = true

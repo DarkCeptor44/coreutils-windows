@@ -107,3 +107,22 @@ fn human_bytes(bytes: u64) -> String {
     let n = usize::from(idx != 0);
     format!("{bytes:.n$} {}", UNITS[idx])
 }
+
+#[test]
+fn test_human_bytes() {
+    assert_eq!(human_bytes(0), "0 B");
+    assert_eq!(human_bytes(42), "42 B");
+    assert_eq!(human_bytes(735), "735 B");
+    assert_eq!(human_bytes(1023), "1023 B");
+    assert_eq!(human_bytes(1024), "1.0 KiB");
+    assert_eq!(human_bytes(1025), "1.0 KiB");
+    assert_eq!(human_bytes(1536), "1.5 KiB");
+    assert_eq!(human_bytes(2304), "2.2 KiB");
+    assert_eq!(human_bytes(9999), "9.8 KiB");
+    assert_eq!(human_bytes(104_856), "102.4 KiB");
+    assert_eq!(human_bytes(1_048_576), "1.0 MiB");
+    assert_eq!(human_bytes(1_234_567), "1.2 MiB");
+    assert_eq!(human_bytes(52_428_800), "50.0 MiB");
+    assert_eq!(human_bytes(1_073_741_824), "1.0 GiB");
+    assert_eq!(human_bytes(1_503_238_553), "1.4 GiB");
+}
