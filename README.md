@@ -1,12 +1,19 @@
 # coreutils-windows
 
-Rust coreutils CLIs for Windows first.
+Rust coreutils-like CLIs for Windows first.
+
+## Binaries
+
+| Binary | Description |
+| --- | --- |
+| [`df`](./df/README.md) | Display used and free disk space |
+| [`which`](./which/README.md) | Locate executables in PATH |
 
 ## Audits
 
 | Auditor | Audit Date | Vulnerabilities |
 | --- | --- | --- |
-| [cargo-audit](https://crates.io/crates/cargo-audit) | 2026-11-22 | 0 |
+| [cargo-audit](https://crates.io/crates/cargo-audit) | 2026-12-01 | 0 |
 
 ## License
 
