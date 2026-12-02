@@ -11,13 +11,14 @@ This project is not vibecoded. I have been coding for more than 10 years, 2 of t
 | Binary | Description |
 | --- | --- |
 | [`df`](./df/README.md) | Display used and free disk space |
+| [`free`](./free/README.md) | Display used and available memory |
 | [`which`](./which/README.md) | Locate executables in PATH |
 
 ## Audits
 
 | Auditor | Audit Date | Vulnerabilities |
 | --- | --- | --- |
-| [cargo-audit](https://crates.io/crates/cargo-audit) | 2026-12-01 | 0 |
+| [cargo-audit](https://crates.io/crates/cargo-audit) | 2026-12-02 | 0 |
 
 ## License
 
