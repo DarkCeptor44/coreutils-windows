@@ -21,13 +21,16 @@ repository = "coreutils-windows"
 authors = [{ signature = "Murilo Pagliuso", username = "DarkCeptor44" }]
 
 [bump_profiles.default]
-pre_bump_hooks = ["cargo test", "cargo clippy", "cargo fmt --check"]
+pre_bump_hooks = ["cargo test --workspace", "cargo clippy", "cargo fmt --check"]
 
 [monorepo]
 resolver = "Cargo"
 
-[monorepo.packages.which]
-path = "which"
-
 [monorepo.packages.df]
 path = "df"
+
+[monorepo.packages.free]
+path = "free"
+
+[monorepo.packages.which]
+path = "which"
