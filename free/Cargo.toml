@@ -1,0 +1,27 @@
+[package]
+name = "free"
+version = "0.1.0"
+description = "Display free memory across platforms"
+edition.workspace = true
+rust-version = "1.95"
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+clap = { workspace = true, features = ["derive"] }
+colored.workspace = true
+sysinfo = { workspace = true, features = ["multithread", "system"] }
+tabela.workspace = true
+
+[dev-dependencies]
+assert_cmd.workspace = true
+predicates.workspace = true
+
+[[bin]]
+name = "free"
+path = "src/main.rs"
+doc = false
+
+[lints]
+workspace = true
