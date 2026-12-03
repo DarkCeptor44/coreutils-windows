@@ -1,6 +1,6 @@
 [package]
 name = "touch"
-version = "0.1.0"
+version = "0.1.1"
 description = "Create empty files or files with a specific filesize"
 edition.workspace = true
 rust-version = "1.88"

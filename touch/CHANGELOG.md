@@ -2,6 +2,12 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## touch-0.1.1 - 2026-12-03
+#### Bug Fixes
+- (**touch**) bump MSRV to 1.88.0 - (538e4a8) - DarkCeptor44
+
+- - -
+
 ## touch-0.1.0 - 2026-12-03
 #### Features
 - (**touch**) initial commit for touch - (476beda) - DarkCeptor44
