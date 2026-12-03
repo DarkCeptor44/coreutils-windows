@@ -1,0 +1,27 @@
+[package]
+name = "touch"
+version = "0.1.0"
+description = "Create empty files or files with a specific filesize"
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap = { workspace = true, features = ["derive"] }
+colored.workspace = true
+
+[dev-dependencies]
+assert_cmd.workspace = true
+predicates.workspace = true
+tempfile.workspace = true
+
+[[bin]]
+name = "touch"
+path = "src/main.rs"
+doc = false
+
+[lints]
+workspace = true

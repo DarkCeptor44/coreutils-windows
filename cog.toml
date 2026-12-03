@@ -32,5 +32,8 @@ path = "df"
 [monorepo.packages.free]
 path = "free"
 
+[monorepo.packages.touch]
+path = "touch"
+
 [monorepo.packages.which]
 path = "which"
