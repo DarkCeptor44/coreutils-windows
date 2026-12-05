@@ -221,11 +221,18 @@ pub fn default_jobs() -> usize {
 /// ## Errors
 ///
 /// Returns an error if `pattern` is empty
-pub fn validate_pattern(pattern: &str) -> Result<()> {
-    if pattern.is_empty() {
-        return Err(Error::EmptyPattern);
+pub fn validate_pattern<S>(pattern: S) -> Result<()>
+where
+    S: AsRef<str>,
+{
+    fn inner(pattern: &str) -> Result<()> {
+        if pattern.is_empty() {
+            return Err(Error::EmptyPattern);
+        }
+        Ok(())
     }
-    Ok(())
+
+    inner(pattern.as_ref())
 }
 
 /// Returns non-overlapping UTF-8 byte spans where `pattern` matches `line`.
