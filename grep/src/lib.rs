@@ -150,6 +150,16 @@ impl SearchConfig {
         self
     }
 
+    /// Returns the configured file path, if any.
+    ///
+    /// ## Returns
+    ///
+    /// `Some(&Path)` when a file path is set, or `None` for standard input.
+    #[must_use]
+    pub fn file_path(&self) -> Option<&Path> {
+        self.path.as_deref()
+    }
+
     /// Returns the configured search pattern as a string slice
     ///
     /// ## Returns
