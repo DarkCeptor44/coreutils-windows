@@ -8,7 +8,7 @@
 
 mod error;
 
-pub use crate::error::Error;
+pub use crate::error::{Error, ErrorKind};
 pub use colored::Color;
 
 use crate::error::Result;
@@ -21,14 +21,145 @@ use std::{
     thread::available_parallelism,
 };
 
+/// Configuration options for searching lines in a file or standard input.
+///
+/// Use [`SearchConfig::new`] with a non-empty pattern, then chain builder methods to override defaults such as file path, highlight color, thread count, case sensitivity, and line numbers
 #[derive(Debug, Clone)]
 pub struct SearchConfig {
-    pub pattern: String,
-    pub path: Option<PathBuf>,
-    pub color: Color,
-    pub jobs: usize,
-    pub case_sensitive: bool,
-    pub line_numbers: bool,
+    pattern: String,
+    path: Option<PathBuf>,
+    color: Color,
+    jobs: usize,
+    case_sensitive: bool,
+    line_numbers: bool,
+}
+
+impl SearchConfig {
+    /// Creates a new configuration with `pattern` and default search options.
+    ///
+    /// ## Arguments
+    ///
+    /// * `pattern` - Search pattern to match against input lines.
+    ///
+    /// ## Returns
+    ///
+    /// A `SearchConfig` with no file path (`stdin`), blue highlights, the default worker thread count, case-insensitive matching, and line numbers disabled
+    pub fn new<S>(pattern: S) -> Self
+    where
+        S: Into<String>,
+    {
+        fn inner(pattern: String) -> SearchConfig {
+            SearchConfig {
+                pattern,
+                path: None,
+                color: Color::Blue,
+                jobs: default_jobs(),
+                case_sensitive: false,
+                line_numbers: false,
+            }
+        }
+
+        inner(pattern.into())
+    }
+
+    /// Sets the file path to search instead of reading from standard input
+    ///
+    /// ## Arguments
+    ///
+    /// * `path` - Target file path to read lines from
+    ///
+    /// ## Returns
+    ///
+    /// The updated configuration with `path` set
+    #[must_use]
+    pub fn path<P>(self, path: P) -> Self
+    where
+        P: Into<PathBuf>,
+    {
+        fn inner(mut self_: SearchConfig, path: PathBuf) -> SearchConfig {
+            self_.path = Some(path);
+            self_
+        }
+
+        inner(self, path.into())
+    }
+
+    /// Sets the highlight color used for matched spans
+    ///
+    /// ## Arguments
+    ///
+    /// * `color` - Highlight color applied to matched text
+    ///
+    /// ## Returns
+    ///
+    /// The updated configuration with `color` set
+    #[must_use]
+    pub fn color<C>(self, color: C) -> Self
+    where
+        C: Into<Color>,
+    {
+        fn inner(mut self_: SearchConfig, color: Color) -> SearchConfig {
+            self_.color = color;
+            self_
+        }
+
+        inner(self, color.into())
+    }
+
+    /// Sets the worker thread count, clamped to at least `1`
+    ///
+    /// ## Arguments
+    ///
+    /// * `jobs` - Desired number of worker threads
+    ///
+    /// ## Returns
+    ///
+    /// The updated configuration with `jobs` clamped to at least `1`
+    #[must_use]
+    pub fn jobs(mut self, jobs: usize) -> Self {
+        self.jobs = jobs.max(1);
+        self
+    }
+
+    /// Sets whether matching is case-sensitive
+    ///
+    /// ## Arguments
+    ///
+    /// * `enabled` - Enables exact case matching when true, or case-insensitive matching when false
+    ///
+    /// ## Returns
+    ///
+    /// The updated configuration with `case_sensitive` set
+    #[must_use]
+    pub fn case_sensitive(mut self, enabled: bool) -> Self {
+        self.case_sensitive = enabled;
+        self
+    }
+
+    /// Sets whether matched lines include a line-number prefix
+    ///
+    /// ## Arguments
+    ///
+    /// * `enabled` - Prepends 1-based line numbers when true
+    ///
+    /// ## Returns
+    ///
+    /// The updated configuration with `line_numbers` set
+    #[must_use]
+    pub fn line_numbers(mut self, enabled: bool) -> Self {
+        self.line_numbers = enabled;
+        self
+    }
+
+    /// Returns the configured search pattern as a string slice
+    ///
+    /// ## Returns
+    ///
+    /// A reference to the configured search pattern
+    #[must_use]
+    pub fn pattern(&self) -> &str {
+        &self.pattern
+    }
 }
 
 impl AsRef<SearchConfig> for SearchConfig {
@@ -37,24 +168,50 @@ impl AsRef<SearchConfig> for SearchConfig {
     }
 }
 
+/// A half-open UTF-8 byte range (`start..end`) where a match was found in a line.
+///
+/// Both `start` and `end` sit on valid UTF-8 character boundaries of the original line, with `start <= end <= line.len()`
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MatchSpan {
+    /// Byte offset where the match begins (inclusive)
     pub start: usize,
+
+    /// Byte offset where the match ends (exclusive)
     pub end: usize,
 }
 
+/// A matched line along with the byte spans where the pattern appeared.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LineMatch {
+    /// 1-based line number in the input source
     pub line_number: u64,
+
+    /// Line text without trailing newline characters
     pub line: String,
+
+    /// Non-overlapping match ranges within `line`
     pub spans: Vec<MatchSpan>,
 }
 
+/// Returns the default worker thread count using 75% of available cores, at least 1
+///
+/// ## Returns
+///
+/// Default worker thread count
 pub fn default_jobs() -> usize {
     let cpus = available_parallelism().map_or(1, NonZero::get);
     ((cpus * 3) / 4).max(1)
 }
 
+/// Rejects an empty search pattern while allowing whitespace-only patterns
+///
+/// ## Arguments
+///
+/// `pattern` - The search pattern
+///
+/// ## Errors
+///
+/// Returns an error if `pattern` is empty
 pub fn validate_pattern(pattern: &str) -> Result<()> {
     if pattern.is_empty() {
         return Err(Error::EmptyPattern);
@@ -62,6 +219,19 @@ pub fn validate_pattern(pattern: &str) -> Result<()> {
     Ok(())
 }
 
+/// Returns non-overlapping UTF-8 byte spans where `pattern` matches `line`.
+///
+/// When `case_sensitive` is false, matching uses lowercase comparison and maps spans back to valid UTF-8 byte boundaries in `line`
+///
+/// ## Arguments
+///
+/// `line` - The line to search in
+/// `pattern` - The search pattern to look for
+/// `case_sensitive` - Whether to do a case-sensitive search
+///
+/// ## Returns
+///
+/// A [Vec] of [`MatchSpan`]
 pub fn find_matches<S, P>(line: S, pattern: P, case_sensitive: bool) -> Vec<MatchSpan>
 where
     S: AsRef<str>,
@@ -153,6 +323,21 @@ fn find_matches_unicode_fallback(line: &str, pat_lower: &str) -> Vec<MatchSpan> 
     spans
 }
 
+/// Formats a matched line with ANSI colors and an optional bold line-number prefix.
+///
+/// Out-of-bounds or non-boundary byte spans in `spans` are skipped rather than causing a panic when slicing `line`
+///
+/// ## Arguments
+///
+/// * `line_number` - 1-based line number shown when `show_line_numbers` is true
+/// * `line` - Line text without trailing newline characters
+/// * `spans` - Byte ranges within `line` to highlight
+/// * `color` - Highlight color applied to matched ranges
+/// * `show_line_numbers` - Prepends a bold `<line_number>:  ` prefix when true
+///
+/// ## Returns
+///
+/// The formatted line string ready for output.
 pub fn format_line_match<L, S>(
     line_number: u64,
     line: L,
@@ -206,6 +391,15 @@ where
     )
 }
 
+/// Validates the search pattern and runs search against `config.path` or `stdin`.
+///
+/// ## Arguments
+///
+/// * `config` - Search settings including pattern, optional file path, color, and display flags
+///
+/// ## Errors
+///
+/// Returns an error if the pattern is empty, `config.path` is not a regular file, opening the file fails, or reading input lines fails
 pub fn run<S>(config: S) -> Result<()>
 where
     S: AsRef<SearchConfig>,
@@ -237,6 +431,18 @@ fn run_on_file(path: &Path, config: &SearchConfig) -> Result<()> {
     run_on_reader(reader, config)
 }
 
+/// Reads lines from `reader` and prints formatted output for every line with matches.
+///
+/// Line numbers start at `1` for the first line read from `reader`
+///
+/// ## Arguments
+///
+/// * `reader` - Buffered input source yielding lines
+/// * `config` - Search settings controlling matching, color, and line numbers
+///
+/// ## Errors
+///
+/// Returns an error if reading a line from `reader` fails
 pub fn run_on_reader<R, S>(mut reader: R, config: S) -> Result<()>
 where
     R: BufRead,

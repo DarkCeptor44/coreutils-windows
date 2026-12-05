@@ -4,7 +4,7 @@
 
 use anyhow::Result;
 use clap::Parser;
-use colored::{Color, Colorize};
+use colored::Colorize;
 use grep::{SearchConfig, default_jobs, run};
 use std::{path::PathBuf, process::exit};
 
@@ -54,14 +54,15 @@ fn main_impl() -> Result<()> {
         line_numbers,
         jobs,
     } = args;
-    let config = SearchConfig {
-        pattern,
-        path,
-        color: Color::from(color_str),
-        jobs,
-        case_sensitive,
-        line_numbers,
-    };
+    let mut config = SearchConfig::new(pattern)
+        .color(color_str)
+        .jobs(jobs)
+        .case_sensitive(case_sensitive)
+        .line_numbers(line_numbers);
+
+    if let Some(path) = path {
+        config = config.path(path);
+    }
 
     run(config)?;
     Ok(())
