@@ -2,8 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-use std::path::PathBuf;
-
 pub type Result<T, E = Error> = std::result::Result<T, E>;
 
 /// Represents errors that can happen when using this crate
@@ -16,10 +14,6 @@ pub enum Error {
     /// IO error wrapper
     #[error("IO error: {0}")]
     IO(#[from] std::io::Error),
-
-    /// Path is not a file
-    #[error("path is not a file: {0}")]
-    NotAFile(PathBuf),
 }
 
 impl Error {
@@ -33,7 +27,6 @@ impl Error {
         match self {
             Self::EmptyPattern => ErrorKind::EmptyPattern,
             Self::IO(err) => ErrorKind::Io(err.kind()),
-            Self::NotAFile(_) => ErrorKind::NotAFile,
         }
     }
 }
@@ -46,9 +39,6 @@ pub enum ErrorKind {
 
     /// IO error wrapper
     Io(std::io::ErrorKind),
-
-    /// Path is not a file
-    NotAFile,
 }
 
 impl<E> From<E> for ErrorKind

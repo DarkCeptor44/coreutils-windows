@@ -2,10 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-use anyhow::{Context, Result, anyhow};
+use anyhow::{Context, Result, anyhow, bail};
 use clap::Parser;
 use colored::Colorize;
-use grep::{Error, SearchConfig, default_jobs, run_on_reader, validate_pattern};
+use grep::{SearchConfig, default_jobs, run_on_reader, validate_pattern};
 use std::{
     fs::OpenOptions,
     io::{BufReader, stdin},
@@ -69,7 +69,7 @@ fn main_impl() -> Result<()> {
 
     if let Some(path) = path {
         if !path.is_file() {
-            return Err(Error::NotAFile(path).into());
+            bail!("not a file: {}", path.display());
         }
 
         config = config.path(&path);
