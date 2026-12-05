@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["df", "free", "touch", "which"]
+members = ["df", "free", "grep", "touch", "which"]
 
 [workspace.package]
 edition = "2024"

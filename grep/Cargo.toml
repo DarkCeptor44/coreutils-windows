@@ -1,0 +1,33 @@
+[package]
+name = "grep"
+version = "0.1.0"
+description = "Search text in a file or stdin with highlighted matches"
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+anyhow = { workspace = true, optional = true }
+clap = { workspace = true, features = ["derive"], optional = true }
+colored.workspace = true
+thiserror.workspace = true
+
+[features]
+default = ["cli"]
+cli = ["dep:anyhow", "dep:clap"]
+
+[[bin]]
+name = "grep"
+path = "src/main.rs"
+doc = false
+
+[lints]
+workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
+
+[package.metadata.playground]
+all-features = true
