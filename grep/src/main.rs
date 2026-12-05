@@ -2,11 +2,16 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-use anyhow::Result;
+use anyhow::{Context, Result, anyhow};
 use clap::Parser;
 use colored::Colorize;
-use grep::{SearchConfig, default_jobs, run};
-use std::{path::PathBuf, process::exit};
+use grep::{Error, SearchConfig, default_jobs, run_on_reader, validate_pattern};
+use std::{
+    fs::OpenOptions,
+    io::{BufReader, stdin},
+    path::PathBuf,
+    process::exit,
+};
 
 const NAME: &str = env!("CARGO_BIN_NAME");
 
@@ -54,6 +59,8 @@ fn main_impl() -> Result<()> {
         line_numbers,
         jobs,
     } = args;
+    validate_pattern(&pattern)?;
+
     let mut config = SearchConfig::new(pattern)
         .color(color_str)
         .jobs(jobs)
@@ -61,9 +68,20 @@ fn main_impl() -> Result<()> {
         .line_numbers(line_numbers);
 
     if let Some(path) = path {
-        config = config.path(path);
+        if !path.is_file() {
+            return Err(Error::NotAFile(path).into());
+        }
+
+        config = config.path(&path);
+        let file = OpenOptions::new()
+            .read(true)
+            .open(&path)
+            .context(anyhow!("failed to open `{}`", path.display()))?;
+        run_on_reader(BufReader::new(file), &config)?;
+    } else {
+        let stdin = stdin();
+        run_on_reader(stdin.lock(), &config)?;
     }
 
-    run(config)?;
     Ok(())
 }

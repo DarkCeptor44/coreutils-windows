@@ -14,8 +14,7 @@ pub use colored::Color;
 use crate::error::Result;
 use colored::Colorize;
 use std::{
-    fs::OpenOptions,
-    io::{BufRead, BufReader, stdin},
+    io::BufRead,
     num::NonZero,
     path::{Path, PathBuf},
     thread::available_parallelism,
@@ -389,46 +388,6 @@ where
         color,
         show_line_numbers,
     )
-}
-
-/// Validates the search pattern and runs search against `config.path` or `stdin`.
-///
-/// ## Arguments
-///
-/// * `config` - Search settings including pattern, optional file path, color, and display flags
-///
-/// ## Errors
-///
-/// Returns an error if the pattern is empty, `config.path` is not a regular file, opening the file fails, or reading input lines fails
-pub fn run<S>(config: S) -> Result<()>
-where
-    S: AsRef<SearchConfig>,
-{
-    fn inner(config: &SearchConfig) -> Result<()> {
-        validate_pattern(&config.pattern)?;
-
-        if let Some(path) = config.path.as_deref() {
-            run_on_file(path, config)
-        } else {
-            let stdin = stdin();
-            let lock = stdin.lock();
-
-            run_on_reader(lock, config)
-        }
-    }
-
-    inner(config.as_ref())
-}
-
-fn run_on_file(path: &Path, config: &SearchConfig) -> Result<()> {
-    if !path.is_file() {
-        return Err(Error::NotAFile(path.to_path_buf()));
-    }
-
-    let file = OpenOptions::new().read(true).open(path)?;
-    let reader = BufReader::new(file);
-
-    run_on_reader(reader, config)
 }
 
 /// Reads lines from `reader` and prints formatted output for every line with matches.
