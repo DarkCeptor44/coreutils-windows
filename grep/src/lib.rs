@@ -446,3 +446,54 @@ where
 
     inner(&mut reader, config.as_ref())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_grep_search_config_builders_and_clamping() {
+        let cfg = SearchConfig::new("needle")
+            .path("Cargo.toml")
+            .color(Color::Red)
+            .jobs(0)
+            .case_sensitive(true)
+            .line_numbers(true);
+
+        assert_eq!(cfg.pattern(), "needle");
+        assert_eq!(cfg.path.as_deref(), Some(Path::new("Cargo.toml")));
+        assert_eq!(cfg.color, Color::Red);
+        assert_eq!(cfg.jobs, 1);
+        assert!(cfg.case_sensitive);
+        assert!(cfg.line_numbers);
+    }
+
+    #[test]
+    fn test_grep_unicode_fallback_handles_length_changing_case_fold() {
+        let line = "prefix İstanbul suffix";
+        let needle_lower = format!("{}stanbul", "İ".to_lowercase());
+        let spans = find_matches_unicode_fallback(line, &needle_lower);
+        assert_eq!(spans.len(), 1);
+        assert_eq!(&line[spans[0].start..spans[0].end], "İstanbul");
+    }
+
+    #[test]
+    fn test_grep_unicode_fallback_handles_adjacent_matches() {
+        let line = "İİ";
+        let spans = find_matches_unicode_fallback(line, &"i\u{307}".to_lowercase());
+        assert_eq!(spans.len(), 2);
+        assert_eq!(&line[spans[0].start..spans[0].end], "İ");
+        assert_eq!(&line[spans[1].start..spans[1].end], "İ");
+    }
+
+    #[test]
+    fn test_grep_format_line_match_skips_invalid_spans_without_panicking() {
+        let line = "é";
+        let spans = [
+            MatchSpan { start: 1, end: 2 },
+            MatchSpan { start: 0, end: 99 },
+        ];
+        let formatted = format_line_match(1, line, spans, Color::Blue, false);
+        assert!(formatted.contains("é"));
+    }
+}
