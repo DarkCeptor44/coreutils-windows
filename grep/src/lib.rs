@@ -43,6 +43,12 @@ impl SearchConfig {
     /// ## Returns
     ///
     /// A `SearchConfig` with no file path (`stdin`), blue highlights, the default worker thread count, case-insensitive matching, and line numbers disabled
+    ///
+    /// ## Examples
+    ///
+    /// ```rust
+    /// let config = grep::SearchConfig::new("needle");
+    /// ```
     pub fn new<S>(pattern: S) -> Self
     where
         S: Into<String>,
@@ -70,6 +76,12 @@ impl SearchConfig {
     /// ## Returns
     ///
     /// The updated configuration with `path` set
+    ///
+    /// ## Examples
+    ///
+    /// ```rust,no_run
+    /// let config = grep::SearchConfig::new("needle").path("path/to/file");
+    /// ```
     #[must_use]
     pub fn path<P>(self, path: P) -> Self
     where
@@ -92,6 +104,12 @@ impl SearchConfig {
     /// ## Returns
     ///
     /// The updated configuration with `color` set
+    ///
+    /// ## Examples
+    ///
+    /// ```rust
+    /// let config = grep::SearchConfig::new("needle").color(grep::Color::Green);
+    /// ```
     #[must_use]
     pub fn color<C>(self, color: C) -> Self
     where
@@ -114,6 +132,16 @@ impl SearchConfig {
     /// ## Returns
     ///
     /// The updated configuration with `jobs` clamped to at least `1`
+    ///
+    /// ## Examples
+    ///
+    /// ```rust
+    /// let config = grep::SearchConfig::new("needle").jobs(4);
+    ///
+    /// // or
+    ///
+    /// let config = grep::SearchConfig::new("needle").jobs(grep::default_jobs());
+    /// ```
     #[must_use]
     pub fn jobs(mut self, jobs: usize) -> Self {
         self.jobs = jobs.max(1);
@@ -129,6 +157,12 @@ impl SearchConfig {
     /// ## Returns
     ///
     /// The updated configuration with `case_sensitive` set
+    ///
+    /// ## Examples
+    ///
+    /// ```rust
+    /// let config = grep::SearchConfig::new("Needle").case_sensitive(true);
+    /// ```
     #[must_use]
     pub fn case_sensitive(mut self, enabled: bool) -> Self {
         self.case_sensitive = enabled;
@@ -144,6 +178,10 @@ impl SearchConfig {
     /// ## Returns
     ///
     /// The updated configuration with `line_numbers` set
+    ///
+    /// ```rust
+    /// let config = grep::SearchConfig::new("needle").line_numbers(true);
+    /// ```
     #[must_use]
     pub fn line_numbers(mut self, enabled: bool) -> Self {
         self.line_numbers = enabled;
@@ -155,6 +193,15 @@ impl SearchConfig {
     /// ## Returns
     ///
     /// `Some(&Path)` when a file path is set, or `None` for standard input.
+    ///
+    /// ## Examples
+    ///
+    /// ```rust,no_run
+    /// let config = grep::SearchConfig::new("needle").path("path/to/file");
+    /// if let Some(path) = config.file_path() {
+    ///     println!("{}", path.display());
+    /// }
+    /// ```
     #[must_use]
     pub fn file_path(&self) -> Option<&Path> {
         self.path.as_deref()
@@ -165,6 +212,13 @@ impl SearchConfig {
     /// ## Returns
     ///
     /// A reference to the configured search pattern
+    ///
+    /// ## Examples
+    ///
+    /// ```rust
+    /// let config = grep::SearchConfig::new("needle");
+    /// let current = config.pattern();
+    /// ```
     #[must_use]
     pub fn pattern(&self) -> &str {
         &self.pattern
@@ -207,6 +261,13 @@ pub struct LineMatch {
 /// ## Returns
 ///
 /// Default worker thread count
+///
+/// ## Examples
+///
+/// ```rust
+/// let jobs = grep::default_jobs();
+/// let config = grep::SearchConfig::new("needle").jobs(jobs);
+/// ```
 pub fn default_jobs() -> usize {
     let cpus = available_parallelism().map_or(1, NonZero::get);
     ((cpus * 3) / 4).max(1)
@@ -221,6 +282,13 @@ pub fn default_jobs() -> usize {
 /// ## Errors
 ///
 /// Returns an error if `pattern` is empty
+///
+/// ## Examples
+///
+/// ```rust
+/// grep::validate_pattern("needle").unwrap();
+/// // Ok::<(), grep::Error>(())
+/// ```
 pub fn validate_pattern<S>(pattern: S) -> Result<()>
 where
     S: AsRef<str>,
@@ -248,6 +316,16 @@ where
 /// ## Returns
 ///
 /// A [Vec] of [`MatchSpan`]
+///
+/// ## Examples
+///
+/// ```rust
+/// let spans = grep::find_matches("Foo bar foo", "foo", false);
+/// for span in spans {
+///     let matched = &"Foo bar foo"[span.start..span.end];
+///     let _ = matched;
+/// }
+/// ```
 pub fn find_matches<S, P>(line: S, pattern: P, case_sensitive: bool) -> Vec<MatchSpan>
 where
     S: AsRef<str>,
@@ -354,6 +432,16 @@ fn find_matches_unicode_fallback(line: &str, pat_lower: &str) -> Vec<MatchSpan> 
 /// ## Returns
 ///
 /// The formatted line string ready for output.
+///
+/// ## Examples
+///
+/// ```rust
+/// use grep::MatchSpan;
+///
+/// let spans = [MatchSpan { start: 6, end: 11 }];
+/// let formatted = grep::format_line_match(3, "hello world", &spans, grep::Color::Blue, true);
+/// println!("{formatted}");
+/// ```
 pub fn format_line_match<L, S>(
     line_number: u64,
     line: L,
@@ -419,6 +507,21 @@ where
 /// ## Errors
 ///
 /// Returns an error if reading a line from `reader` fails
+///
+/// ## Examples
+///
+/// ```rust
+/// use grep::{SearchConfig, run_on_reader, validate_pattern};
+/// use std::io::Cursor;
+///
+/// let pattern = "needle";
+/// validate_pattern(pattern).unwrap();
+///
+/// let config = SearchConfig::new(pattern).line_numbers(true);
+/// let input = Cursor::new(b"first line\nsecond needle line\n");
+/// run_on_reader(input, &config).unwrap();
+/// // Ok::<(), grep::Error>(())
+/// ```
 pub fn run_on_reader<R, S>(mut reader: R, config: S) -> Result<()>
 where
     R: BufRead,
