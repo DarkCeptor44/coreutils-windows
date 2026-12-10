@@ -17,6 +17,7 @@ thiserror.workspace = true
 [dev-dependencies]
 anyhow.workspace = true
 assert_cmd.workspace = true
+divan.workspace = true
 predicates.workspace = true
 tempfile.workspace = true
 
@@ -28,6 +29,10 @@ cli = ["dep:anyhow", "dep:clap"]
 name = "grep"
 path = "src/main.rs"
 doc = false
+
+[[bench]]
+name = "grep"
+harness = false
 
 [lints]
 workspace = true

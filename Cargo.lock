@@ -304,6 +304,7 @@ dependencies = [
  "assert_cmd",
  "clap",
  "colored",
+ "divan",
  "predicates",
  "tempfile",
  "thiserror",
