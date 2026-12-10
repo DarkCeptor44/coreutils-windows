@@ -8,7 +8,7 @@ use colored::Colorize;
 use grep::{SearchConfig, default_jobs, run_on_reader, validate_pattern};
 use std::{
     fs::OpenOptions,
-    io::{BufReader, stdin},
+    io::{BufReader, BufWriter, Write, stdin, stdout},
     path::PathBuf,
     process::exit,
 };
@@ -66,6 +66,8 @@ fn main_impl() -> Result<()> {
         .jobs(jobs)
         .case_sensitive(case_sensitive)
         .line_numbers(line_numbers);
+    let stdout = stdout();
+    let mut out = BufWriter::new(stdout.lock());
 
     if let Some(path) = path {
         if !path.is_file() {
@@ -77,11 +79,13 @@ fn main_impl() -> Result<()> {
             .read(true)
             .open(&path)
             .context(anyhow!("failed to open `{}`", path.display()))?;
-        run_on_reader(BufReader::new(file), &config)?;
+        run_on_reader(BufReader::new(file), &config, &mut out)?;
     } else {
         let stdin = stdin();
-        run_on_reader(stdin.lock(), &config)?;
+        run_on_reader(stdin.lock(), &config, &mut out)?;
     }
+
+    out.flush()?;
 
     Ok(())
 }

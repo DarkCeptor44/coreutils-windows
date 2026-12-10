@@ -12,7 +12,7 @@ use grep::{
 use predicates::{boolean::PredicateBooleanExt, prelude::predicate};
 use std::{
     fs::File,
-    io::{BufReader, Cursor, Write as _, stdin},
+    io::{BufReader, Cursor, Write, sink, stdin},
 };
 use tempfile::{NamedTempFile, tempdir};
 
@@ -130,27 +130,39 @@ fn test_grep_format_line_match_includes_optional_line_number() {
 fn test_grep_run_on_reader_and_file() {
     let input = Cursor::new(b"first line\nsecond needle line\nthird line\n");
     let reader_cfg = SearchConfig::new("needle").line_numbers(true);
-    run_on_reader(input, &reader_cfg).unwrap();
+    let mut output = Vec::new();
+    run_on_reader(input, &reader_cfg, &mut output).unwrap();
+
+    let rendered = String::from_utf8(output).unwrap();
+    assert!(rendered.contains("2:"));
+    assert!(rendered.contains("second "));
+    assert!(rendered.contains("needle"));
+    assert!(rendered.contains(" line"));
+    assert!(!rendered.contains("first line"));
 
     let mut tmp = NamedTempFile::new().unwrap();
     writeln!(tmp, "alpha").unwrap();
     writeln!(tmp, "beta needle gamma").unwrap();
 
     let file_cfg = SearchConfig::new("NEEDLE").path(tmp.path());
-    run(&file_cfg).unwrap();
+    let mut file_out = Vec::new();
+    run(&file_cfg, &mut file_out).unwrap();
 }
 
 #[test]
 fn test_grep_run_errors_on_empty_pattern_and_directory_path() {
     let empty_cfg = SearchConfig::new("");
-    assert!(run(&empty_cfg).is_err());
+    assert!(run(&empty_cfg, sink()).is_err());
 
     let temp_dir = tempdir().unwrap();
     let dir_cfg = SearchConfig::new("needle").path(temp_dir.path());
-    assert!(run(&dir_cfg).is_err());
+    assert!(run(&dir_cfg, sink()).is_err());
 }
 
-fn run(config: &SearchConfig) -> Result<()> {
+fn run<W>(config: &SearchConfig, mut writer: W) -> Result<()>
+where
+    W: Write,
+{
     validate_pattern(config.pattern())?;
 
     if let Some(path) = config.file_path() {
@@ -159,10 +171,10 @@ fn run(config: &SearchConfig) -> Result<()> {
         }
 
         let file = File::open(path)?;
-        run_on_reader(BufReader::new(file), config)?;
+        run_on_reader(BufReader::new(file), config, &mut writer)?;
     } else {
         let stdin = stdin();
-        run_on_reader(stdin.lock(), config)?;
+        run_on_reader(stdin.lock(), config, &mut writer)?;
     }
 
     Ok(())

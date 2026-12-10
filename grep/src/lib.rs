@@ -14,7 +14,7 @@ pub use colored::Color;
 use crate::error::Result;
 use colored::Colorize;
 use std::{
-    io::BufRead,
+    io::{BufRead, Write},
     num::NonZero,
     path::{Path, PathBuf},
     thread::available_parallelism,
@@ -512,22 +512,28 @@ where
 ///
 /// ```rust
 /// use grep::{SearchConfig, run_on_reader, validate_pattern};
-/// use std::io::Cursor;
+/// use std::io::{Cursor, stdout};
 ///
 /// let pattern = "needle";
 /// validate_pattern(pattern).unwrap();
 ///
 /// let config = SearchConfig::new(pattern).line_numbers(true);
 /// let input = Cursor::new(b"first line\nsecond needle line\n");
-/// run_on_reader(input, &config).unwrap();
+/// let mut out = stdout().lock();
+/// run_on_reader(input, &config, &mut out).unwrap();
 /// // Ok::<(), grep::Error>(())
 /// ```
-pub fn run_on_reader<R, S>(mut reader: R, config: S) -> Result<()>
+pub fn run_on_reader<R, S, W>(mut reader: R, config: S, mut writer: W) -> Result<()>
 where
     R: BufRead,
     S: AsRef<SearchConfig>,
+    W: Write,
 {
-    fn inner(reader: &mut dyn BufRead, config: &SearchConfig) -> Result<()> {
+    fn inner(
+        reader: &mut dyn BufRead,
+        config: &SearchConfig,
+        writer: &mut dyn Write,
+    ) -> Result<()> {
         for (line_number, line_result) in (1_u64..).zip(reader.lines()) {
             let line = line_result?;
             let spans = find_matches(&line, &config.pattern, config.case_sensitive);
@@ -540,14 +546,14 @@ where
                     config.color,
                     config.line_numbers,
                 );
-                println!("{formatted}");
+                writeln!(writer, "{formatted}")?;
             }
         }
 
         Ok(())
     }
 
-    inner(&mut reader, config.as_ref())
+    inner(&mut reader, config.as_ref(), &mut writer)
 }
 
 #[cfg(test)]
