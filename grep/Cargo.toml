@@ -28,6 +28,7 @@ cli = ["dep:anyhow", "dep:clap"]
 [[bin]]
 name = "grep"
 path = "src/main.rs"
+required-features = ["cli"]
 doc = false
 
 [[bench]]
