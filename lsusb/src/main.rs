@@ -79,7 +79,11 @@ fn map_device(d: &DeviceInfo) -> Device<'_> {
     let vid = d.vendor_id();
     let pid = d.product_id();
     let addr = d.device_address();
+
+    #[cfg(windows)]
     let port = d.port_number();
+    #[cfg(not(windows))]
+    let port = 0;
 
     let name = match (d.manufacturer_string(), d.product_string()) {
         (Some(m), Some(p)) => format!("{m} {p}"),
@@ -88,13 +92,18 @@ fn map_device(d: &DeviceInfo) -> Device<'_> {
         (None, None) => "<unknown device>".to_string(),
     };
 
+    #[cfg(windows)]
+    let driver = d.driver().map(Into::into);
+    #[cfg(not(windows))]
+    let driver = None;
+
     Device {
         vid,
         pid,
         addr,
         port,
         name: name.into(),
-        driver: d.driver().map(Into::into),
+        driver,
         serial: d.serial_number().map(Into::into),
     }
 }
