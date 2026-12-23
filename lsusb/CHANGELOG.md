@@ -2,6 +2,12 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## lsusb-0.1.1 - 2026-12-23
+#### Bug Fixes
+- (**lsusb**) make sure DeviceInfo::port_number and DeviceInfo::driver is only used on Windows - (186c66a) - DarkCeptor44
+
+- - -
+
 ## lsusb-0.1.0 - 2026-12-23
 #### Features
 - (**lsusb**) initial commit - (bce77d4) - DarkCeptor44
