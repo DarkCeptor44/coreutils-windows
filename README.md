@@ -13,6 +13,7 @@ This project is not vibecoded. I have been coding for more than 10 years, 2 of t
 | [`df`](./df/README.md) | Display used and free disk space |
 | [`free`](./free/README.md) | Display used and available memory |
 | [`grep`](./grep/README.md) | Search text in a file or stdin with highlighted matches |
+| [`lsusb`](./lsusb/README.md) | List all USB devices detected on the machine |
 | [`touch`](./touch/README.md) | Creates an empty file |
 | [`which`](./which/README.md) | Locate executables in PATH |
 
@@ -20,7 +21,7 @@ This project is not vibecoded. I have been coding for more than 10 years, 2 of t
 
 | Auditor | Audit Date | Vulnerabilities |
 | --- | --- | --- |
-| [cargo-audit](https://crates.io/crates/cargo-audit) | 2026-12-16 | 0 |
+| [cargo-audit](https://crates.io/crates/cargo-audit) | 2026-12-22 | 0 |
 
 ## License
 

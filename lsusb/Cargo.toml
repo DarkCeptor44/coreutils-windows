@@ -1,0 +1,28 @@
+[package]
+name = "lsusb"
+version = "0.1.0"
+description = "List USB devices"
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap = { workspace = true, features = ["derive"] }
+colored.workspace = true
+nusb.workspace = true
+tabela.workspace = true
+
+[dev-dependencies]
+assert_cmd.workspace = true
+predicates.workspace = true
+
+[[bin]]
+name = "lsusb"
+path = "src/main.rs"
+doc = false
+
+[lints]
+workspace = true

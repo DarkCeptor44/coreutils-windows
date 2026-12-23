@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["df", "free", "grep", "touch", "which"]
+members = ["df", "free", "grep", "lsusb", "touch", "which"]
 
 [workspace.package]
 edition = "2024"
@@ -16,6 +16,7 @@ clap = "4.6.7"
 colored = "3.1.1"
 divan = "0.1.21"
 is_executable = "1.0.6"
+nusb = "0.2.9"
 predicates = "3.1.4"
 rayon = "1.12.0"
 sysinfo = { version = "0.40.0", default-features = false }

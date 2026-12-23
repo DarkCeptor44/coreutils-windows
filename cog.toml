@@ -35,6 +35,9 @@ path = "free"
 [monorepo.packages.grep]
 path = "grep"
 
+[monorepo.packages.lsusb]
+path = "lsusb"
+
 [monorepo.packages.touch]
 path = "touch"
 
